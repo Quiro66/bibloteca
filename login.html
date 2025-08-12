@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login - Biblioteca</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light p-4">
+  <div class="container" style="max-width:520px">
+    <h2 class="mb-4">Iniciar sesión</h2>
+
+    <div id="alert" class="mb-3"></div>
+
+    <form id="loginForm">
+      <div class="mb-3">
+        <label for="correo" class="form-label">Correo</label>
+        <input type="email" id="correo" class="form-control" required>
+      </div>
+      <div class="mb-3">
+        <label for="contrasena" class="form-label">Contraseña</label>
+        <input type="password" id="contrasena" class="form-control" required>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Entrar</button>
+        <a class="btn btn-outline-secondary" href="register.html">Crear cuenta</a>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const API_BASE = "http://localhost:3000/usuarios";
+
+    const loginForm = document.getElementById("loginForm");
+    const alertBox = document.getElementById("alert");
+
+    function showAlert(msg, type = "danger") {
+      alertBox.innerHTML = `<div class="alert alert-${type}" role="alert">${msg}</div>`;
+      setTimeout(()=> alertBox.innerHTML = "", 4000);
+    }
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const correo = document.getElementById("correo").value.trim();
+      const contrasena = document.getElementById("contrasena").value.trim();
+
+      try {
+        const res = await fetch(`${API_BASE}/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ correo, contrasena })
+        });
+
+        const json = await res.json();
+
+        if (!res.ok) {
+          showAlert(json.message || json.error || "Credenciales incorrectas");
+          return;
+        }
+
+        // Guarda usuario en localStorage (temporal) y redirige
+        localStorage.setItem("usuario", JSON.stringify(json.usuario || json.data || {}));
+        window.location.href = "usuarios.html";
+      } catch (err) {
+        showAlert("Error de conexión. Revisa que el backend esté corriendo.");
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>
